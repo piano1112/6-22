@@ -5,6 +5,8 @@ import Combine
 /// 하루 = 한 페이지. 좌우로 넘기면 iOS 기본 페이지 스크롤로 부드럽게 다음/이전 날로 가요.
 struct DayView: View {
     let store: ScheduleStore
+    /// 날짜를 길게 누르면 나오는 메뉴의 "로그아웃"
+    var onSignOut: (() async -> Void)? = nil
 
     @State private var now = Date()
     @State private var wasOnTodayWhenLeft = true
@@ -68,12 +70,15 @@ struct DayView: View {
             }
         }
         .onReceive(clock) { now = $0 }
+        // 화면이 뜰 때(로그인 직후 포함) 클라우드와 맞춰요.
+        .task { await store.syncWithCloud() }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .background:
                 wasOnTodayWhenLeft = isToday
             case .active:
                 now = Date()
+                Task { await store.syncWithCloud() }
                 // 어제 '오늘'을 보다가 다음 날 앱을 열면 자동으로 오늘로
                 if wasOnTodayWhenLeft && !isToday { goToToday(animated: false) }
             default:
@@ -104,6 +109,13 @@ struct DayView: View {
                 }
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                if let onSignOut {
+                    Button("로그아웃", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                        Task { await onSignOut() }
+                    }
+                }
+            }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button { changeDay(1) } label: { Image(systemName: "chevron.right") }

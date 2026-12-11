@@ -11,8 +11,11 @@
 - SwiftUI + SwiftData, iOS 17+, synchronized folder 프로젝트 (`TwoHours/` 안에 파일 추가하면 자동 포함)
 - `Models/BlockEntry.swift`: id = "yyyy-MM-dd#시작시간"
 - `Models/TimeSlots.swift`: 블록 시간, 현재 블록 계산
-- `Data/ScheduleRepository.swift`: 저장 인터페이스 + SwiftData 구현. 나중에 AWS 구현으로 교체 예정
-- `Data/ScheduleStore.swift`: @Observable 화면 상태, 입력 즉시 저장. 옆 페이지도 그려지니까 `titlesByDay`로 여러 날짜를 캐시
+- `Data/ScheduleRepository.swift`: 폰 저장소(SwiftData). 지운 칸은 행을 지우지 않고 title "" + updatedAt 으로 남김 (동기화용 tombstone)
+- `Data/CloudSync.swift`: AWS AppSync로 올리기(입력 1초 멈추면)/전체 받기. 클라우드 id = "<Cognito userId>#<dayKey>#<시작시간>"
+- `Data/ScheduleStore.swift`: @Observable 화면 상태, 입력 즉시 폰 저장 + 클라우드 예약. 옆 페이지도 그려지니까 `titlesByDay`로 여러 날짜를 캐시. `syncWithCloud()`: 앱 열 때/앞으로 올 때 전체 맞추기, 칸마다 editedAt 늦은 쪽이 이김
+- `Views/RootView.swift` / `SignInView.swift`: 로그인 상태 분기, "Apple로 로그인" (Amplify `signInWithWebUI(for: .apple)`, Cognito 호스티드 UI). 로그아웃은 툴바 날짜 길게 누르기
+- `AmplifyModels/`: `npx ampx generate graphql-client-code --format modelgen --model-target swift --out TwoHours/AmplifyModels` 로 생성 (스키마 바꾸면 다시)
 - `Views/DayView.swift`, `Views/BlockRow.swift`: 아이콘처럼 둥근 막대 8개를 간격 두고 쌓음 (ScrollView, 배경 미색). 막대 높이는 화면 높이에 맞춰 자동(키보드 올라올 땐 고정). 지나간 블록은 하늘색 그라데이션(이 칸 색→다음 칸 색)으로 채움 (지난 날은 전부), 현재 블록은 흰 배경 + 강조색 테두리. 날짜 이동은 iOS 기본 가로 페이징 스크롤(`LazyHStack` + `.scrollTargetBehavior(.paging)` + `scrollPosition(id:)`, 페이지 id = 앱 켠 날 기준 일수 offset). 직접 만든 transition/offset 모션은 끊겨서 버림. 포커스 id는 "dayKey#시작시간"
 - `Views/SkyPalette.swift`: 블록별 하늘색 + 글자색. 아이콘 색(`tools/make_icon.swift`)과 같이 맞춰야 함
 - 앱 아이콘: 8줄 블록, 위→아래 실제 하늘색(새벽 옅은 하늘 → 한낮 파랑 → 라벤더/보라 → 밤 남색), 배경 #F7F4EE. `tools/make_icon.swift`로 생성. 색 바꾸면 다시 실행:
@@ -30,6 +33,18 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Two
 
 - 실제 폰 설치 (USB 연결된 iPhone 12 mini): `-destination 'id=00008101-001168290E45001E' -allowProvisioningUpdates`로 빌드한 뒤 `xcrun devicectl device install app --device 00008101-001168290E45001E <...>/Debug-iphoneos/TwoHours.app`
 
+- Amplify Swift 패키지의 빌드 플러그인 때문에 CLI 빌드엔 `-skipPackagePluginValidation -skipMacroValidation` 필요. Xcode 앱에선 처음 한 번 "Trust & Enable".
+
+## AWS (Amplify Gen 2)
+- 백엔드 코드: `amplify/` (auth = Cognito + Apple 로그인, data = `CloudBlock` 모델, owner 권한). 지금은 개발용 sandbox 하나만 배포됨 (서울 리전).
+- AWS 프로필: `six22` (`aws login`으로 로그인, 루트 사용자). `ampx`는 `--profile six22`, 배포는 아래처럼 자격 증명을 export 해서:
+  `eval "$(aws configure export-credentials --profile six22 --format env)"; export AWS_REGION=ap-northeast-2; npx ampx sandbox --once --outputs-out-dir TwoHours`
+- `TwoHours/amplify_outputs.json`은 배포할 때 생성되고 git에는 안 올림 (없으면 앱이 AWS에 연결 못 함).
+- Apple 로그인 설정: App ID `com.twohours.planner`(Sign In with Apple), Services ID `com.twohours.planner.signin`, Cognito 도메인 `six22-planner.auth.ap-northeast-2.amazoncognito.com`. 비밀 값 SIWA_CLIENT_ID / SIWA_KEY_ID / SIWA_PRIVATE_KEY / SIWA_TEAM_ID 는 `npx ampx sandbox secret` 에 있음.
+  - 여러 줄 .p8 키는 `secret set` 입력창에 붙여넣으면 첫 줄만 들어감 → `aws ssm put-parameter ... --value file://AuthKey_XXX.p8` 로 넣기.
+  - 비밀 값 확인은 값을 출력하지 말고 길이/형식만 확인.
+
 ## 앞으로 할 것 (사용자와 논의한 후보)
 - 홈 화면 위젯: 2시간마다 바뀜 (지나간 블록 색 채우기 또는 해→달). 앱 아이콘은 iOS에서 자동 변경 불가라 위젯으로 대신.
-- AWS 백업/동기화 (Amplify: Cognito + DynamoDB), 알림, 반복 일정, 완료 체크/회고
+- 알림, 반복 일정, 완료 체크/회고
+- AWS: sandbox 말고 정식(production) 배포, 루트 대신 IAM 사용자, 결제 알림

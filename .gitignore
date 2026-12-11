@@ -25,3 +25,7 @@ awsconfiguration.json
 node_modules/
 .env
 .env.*
+
+# amplify
+amplify_outputs*
+amplifyconfiguration*
