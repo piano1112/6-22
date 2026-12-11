@@ -21,6 +21,9 @@
 - 앱 아이콘: 8줄 블록, 위→아래 실제 하늘색(새벽 옅은 하늘 → 한낮 파랑 → 라벤더/보라 → 밤 남색), 배경 #F7F4EE. `tools/make_icon.swift`로 생성. 색 바꾸면 다시 실행:
   `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift tools/make_icon.swift TwoHours/Assets.xcassets/AppIcon.appiconset/AppIcon.png`
 
+## GitHub
+- 비공개 레포 `piano1112/6-22` (예전 이름 TwoHours, 이름만 바뀜). README 스크린샷은 `docs/`.
+
 ## 빌드 (로컬 Mac)
 - 프로젝트 위치: `~/TwoHours` (`~/Downloads/TwoHours`는 빈 껍데기라 무시)
 - Mac의 Xcode는 27.2. `xcode-select`가 Command Line Tools를 가리키고 있으면 `DEVELOPER_DIR`을 붙여서 실행한다.
