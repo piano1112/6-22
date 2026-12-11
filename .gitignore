@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+
+# Xcode user-specific
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# AWS / Amplify local config and secrets (never commit)
+amplify/#current-cloud-backend
+amplify/.config/local-*
+amplify/team-provider-info.json
+.amplify/
+amplify_outputs.json
+amplifyconfiguration.json
+awsconfiguration.json
+node_modules/
+.env
+.env.*
