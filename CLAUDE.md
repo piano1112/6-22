@@ -41,7 +41,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Two
 ## AWS (Amplify Gen 2)
 - 백엔드 코드: `amplify/` (auth = Cognito + Apple 로그인, data = `CloudBlock` 모델, owner 권한). 서울 리전.
 - 환경 2개:
-  - 정식(production): Amplify 콘솔이 GitHub `main` 푸시마다 자동 배포 (`amplify.yml`, `ampx pipeline-deploy`). 로그인 도메인 `six22-planner-prod`. 앱용 설정 받기: `npx ampx generate outputs --app-id <앱 id> --branch main --out-dir TwoHours --profile six22`
+  - 정식(production): Amplify 콘솔이 GitHub `main` 푸시마다 자동 배포 (`amplify.yml`, `ampx pipeline-deploy`). 로그인 도메인 `six22-planner-prod`. 앱용 설정 받기: `npx ampx generate outputs --app-id d3r85fh00gwikg --branch main --out-dir TwoHours --profile six22`. 비밀 값은 `/amplify/shared/d3r85fh00gwikg/SIWA_*` (SSM). **폰 앱은 지금 정식에 붙어 있음.**
+  - `six22` 프로필은 이제 루트가 아니라 SSO AdministratorAccess(chehee).
   - 개발용 sandbox: Mac에서 아래 명령으로 직접 배포. 로그인 도메인 `six22-planner`. (도메인 분기는 `amplify/backend.ts`의 `AWS_BRANCH`)
   - 앱은 `TwoHours/amplify_outputs.json`이 가리키는 쪽에 붙어요. 마지막으로 만든 쪽이 이김.
 - AWS 프로필: `six22` (`aws login`으로 로그인, 루트 사용자). `ampx`는 `--profile six22`, 배포는 아래처럼 자격 증명을 export 해서:
