@@ -1,0 +1,23 @@
+# AWS Amplify 콘솔 빌드 설정.
+# GitHub main 브랜치에 푸시하면 amplify/ 백엔드를 정식(production) 환경에 배포해요.
+# 웹사이트는 없어서 frontend 는 빈 페이지 하나만 올려요 (Amplify 가 frontend 단계를 요구함).
+version: 1
+backend:
+  phases:
+    build:
+      commands:
+        - npm ci --cache .npm --prefer-offline
+        - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+frontend:
+  phases:
+    build:
+      commands:
+        - mkdir -p dist && echo "6-22 backend" > dist/index.html
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .npm/**/*
+      - node_modules/**/*

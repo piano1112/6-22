@@ -39,7 +39,11 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Two
 - Amplify Swift 패키지의 빌드 플러그인 때문에 CLI 빌드엔 `-skipPackagePluginValidation -skipMacroValidation` 필요. Xcode 앱에선 처음 한 번 "Trust & Enable".
 
 ## AWS (Amplify Gen 2)
-- 백엔드 코드: `amplify/` (auth = Cognito + Apple 로그인, data = `CloudBlock` 모델, owner 권한). 지금은 개발용 sandbox 하나만 배포됨 (서울 리전).
+- 백엔드 코드: `amplify/` (auth = Cognito + Apple 로그인, data = `CloudBlock` 모델, owner 권한). 서울 리전.
+- 환경 2개:
+  - 정식(production): Amplify 콘솔이 GitHub `main` 푸시마다 자동 배포 (`amplify.yml`, `ampx pipeline-deploy`). 로그인 도메인 `six22-planner-prod`. 앱용 설정 받기: `npx ampx generate outputs --app-id <앱 id> --branch main --out-dir TwoHours --profile six22`
+  - 개발용 sandbox: Mac에서 아래 명령으로 직접 배포. 로그인 도메인 `six22-planner`. (도메인 분기는 `amplify/backend.ts`의 `AWS_BRANCH`)
+  - 앱은 `TwoHours/amplify_outputs.json`이 가리키는 쪽에 붙어요. 마지막으로 만든 쪽이 이김.
 - AWS 프로필: `six22` (`aws login`으로 로그인, 루트 사용자). `ampx`는 `--profile six22`, 배포는 아래처럼 자격 증명을 export 해서:
   `eval "$(aws configure export-credentials --profile six22 --format env)"; export AWS_REGION=ap-northeast-2; npx ampx sandbox --once --outputs-out-dir TwoHours`
 - `TwoHours/amplify_outputs.json`은 배포할 때 생성되고 git에는 안 올림 (없으면 앱이 AWS에 연결 못 함).
