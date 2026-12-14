@@ -29,3 +29,6 @@ node_modules/
 # amplify
 amplify_outputs*
 amplifyconfiguration*
+
+# Xcode Cloud 용 정식(production) 주소록 (비밀 값 없음, 앱 안에 그대로 들어가는 값)
+!ci_scripts/amplify_outputs.production.json

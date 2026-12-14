@@ -38,6 +38,11 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Two
 
 - Amplify Swift 패키지의 빌드 플러그인 때문에 CLI 빌드엔 `-skipPackagePluginValidation -skipMacroValidation` 필요. Xcode 앱에선 처음 한 번 "Trust & Enable".
 
+## TestFlight (Xcode Cloud)
+- `main` 푸시 → Xcode Cloud가 Archive → TestFlight 내부 테스트. 워크플로는 Xcode/App Store Connect 쪽에 있고 레포엔 없음.
+- `ci_scripts/ci_post_clone.sh`: 플러그인 검증 건너뛰기 + `ci_scripts/amplify_outputs.production.json`을 앱 폴더로 복사. 정식 백엔드 구조가 바뀌면 이 파일을 `ampx generate outputs`로 다시 만들어 커밋.
+- 공유 scheme: `TwoHours.xcodeproj/xcshareddata/xcschemes/TwoHours.xcscheme` (Xcode Cloud에 필요). 빌드 번호는 Xcode Cloud가 자동으로 올림.
+
 ## AWS (Amplify Gen 2)
 - 백엔드 코드: `amplify/` (auth = Cognito + Apple 로그인, data = `CloudBlock` 모델, owner 권한). 서울 리전.
 - 환경 2개:
