@@ -6,7 +6,8 @@ backend:
   phases:
     build:
       commands:
-        - npm ci --cache .npm --prefer-offline
+        # npm ci 는 Amplify 패키지의 번들 의존성 때문에 lock 파일이 맞아도 실패해서 npm install 사용
+        - npm install --cache .npm --prefer-offline --no-audit --no-fund
         - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
 frontend:
   phases:
